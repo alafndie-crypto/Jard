@@ -578,6 +578,8 @@ input,button{font-family:'Tajawal',sans-serif}
       <button class="sbtn dl" style="background:linear-gradient(135deg,#6d4c9e,#4a2f75);" onclick="exportXLSXPerBranch()">🗂️ تصدير كل فرع بملف منفصل</button>
       <button class="sbtn wa" onclick="shareWhatsApp()">📤 إرسال عبر واتساب</button>
       <button class="sbtn bk" onclick="exportBackup();closeSummary()">⬆️ تصدير نسخة احتياطية</button>
+      <button class="sbtn" style="background:linear-gradient(135deg,#2d7a4a,#1b5e35);" onclick="document.getElementById('sum-merge-file').click()">🔀 دمج نسخة (يضيف ولا يحذف)</button>
+      <input type="file" id="sum-merge-file" accept=".json" style="display:none" onchange="mergeBackup(event);closeSummary()">
       <button class="sbtn" style="background:linear-gradient(135deg,#c9a84c,#9a7a30);color:#1a1a1a;" onclick="document.getElementById('sum-restore-file').click()">⬇️ استرداد نسخة احتياطية</button>
       <input type="file" id="sum-restore-file" accept=".json" style="display:none" onchange="importBackup(event);closeSummary()">
     </div>
@@ -591,7 +593,10 @@ input,button{font-family:'Tajawal',sans-serif}
     <div class="m-handle"></div>
     <div class="bk-title">💾 النسخ الاحتياطي</div>
     <button class="bk-btn bk-exp" onclick="exportBackup()">⬆️ تصدير نسخة احتياطية</button>
+    <button class="bk-btn" style="background:linear-gradient(135deg,#2d7a4a,#1b5e35);color:#fff;" onclick="document.getElementById('bk-merge-file').click()">🔀 دمج نسخة (يضيف ولا يحذف شيئًا)</button>
+    <input type="file" id="bk-merge-file" accept=".json" style="display:none" onchange="mergeBackup(event)">
     <button class="bk-btn bk-imp" onclick="document.getElementById('bk-file').click()">⬇️ استعادة نسخة احتياطية</button>
+    <button class="bk-btn" style="background:#eceff1;color:#37474f;" onclick="undoMerge()">↩️ التراجع عن آخر دمج</button>
     <input type="file" id="bk-file" accept=".json" style="display:none" onchange="importBackup(event)">
     <button class="bk-btn bk-del" onclick="closeBK();openDeleteAll()">🗑️ حذف جميع البيانات</button>
     <button class="bk-btn bk-close" onclick="closeBK()">إغلاق</button>
@@ -1014,7 +1019,7 @@ function setCurItems(arr){if(activeMain==='warehouse')S.warehouse[activeSec]=arr
 function groupByCat(items){const g={},o=[];items.forEach(i=>{if(!g[i.cat]){g[i.cat]=[];o.push(i.cat);}g[i.cat].push(i);});return{g,o};}
 function sum(items){return items.reduce((t,i)=>t+(i.p*i.c),0);}
 function fmt(n){return Number(n).toLocaleString('ar-SA');}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 function whTotal(){return WH_SECS.reduce((t,s)=>t+sum(S.warehouse[s]),0);}
 function grandTotal(){return whTotal()+sum(S.branch1)+(S.settings.branchCount===2?sum(S.branch2):0);}
 
@@ -2083,6 +2088,102 @@ function importBackup(e){
     }catch(err){alert('الملف غير صالح.');}
   };
   reader.readAsText(file);e.target.value='';
+}
+
+
+// ── دمج نسخة احتياطية: يضيف الأسطر الجديدة فقط (بحسب رقم التعريف) ولا يحذف ولا يستبدل شيئًا ──
+function _mgEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function _mgSig(it){return [it.cat||'',it.p,it.c,it.op||''].join('|');}
+function _mgAreas(cur,inc){
+  var secs=Object.keys(cur.warehouse||{});
+  Object.keys(inc.warehouse||{}).forEach(function(k){if(secs.indexOf(k)===-1)secs.push(k);});
+  var areas=secs.map(function(sec){
+    return {label:'المستودع – '+sec.replace(/-/g,' '),cur:(cur.warehouse||{})[sec]||[],inc:(inc.warehouse||{})[sec]||[],put:function(arr){cur.warehouse=cur.warehouse||{};cur.warehouse[sec]=arr;}};
+  });
+  [['branch1','branch1Name','الفرع الأول'],['branch2','branch2Name','الفرع الثاني']].forEach(function(b){
+    areas.push({label:(cur.settings&&cur.settings[b[1]])||b[2],cur:cur[b[0]]||[],inc:inc[b[0]]||[],put:function(arr){cur[b[0]]=arr;}});
+  });
+  return areas;
+}
+function _mgDiff(curList,incList){
+  var ids={},sigCnt={},add=[],skip=0,noId=0;
+  curList.forEach(function(x){if(!x)return;if(x.id)ids[x.id]=1;var k=_mgSig(x);sigCnt[k]=(sigCnt[k]||0)+1;});
+  (incList||[]).forEach(function(x){
+    if(!x||typeof x!=='object')return;
+    if(x.id){
+      if(ids[x.id]){skip++;return;}
+      ids[x.id]=1;add.push(x);
+    }else{
+      noId++;
+      var k=_mgSig(x);
+      if(sigCnt[k]>0){sigCnt[k]--;skip++;}else{add.push(Object.assign({},x,{id:uid()}));}
+    }
+  });
+  return {add:add,skip:skip,noId:noId};
+}
+function _mgBuild(cur,inc){
+  var tot={add:0,skip:0,noId:0,rows:[]};
+  _mgAreas(cur,inc).forEach(function(a){
+    var d=_mgDiff(a.cur,a.inc);
+    tot.add+=d.add.length;tot.skip+=d.skip;tot.noId+=d.noId;
+    if(d.add.length||d.skip)tot.rows.push({label:a.label,add:d.add.length,skip:d.skip});
+  });
+  return tot;
+}
+function _mgApply(inc){
+  var key=activeSiteId?('site_'+activeSiteId):IDB_KEY;
+  var snap={t:Date.now(),data:JSON.parse(JSON.stringify(S))};
+  return Promise.resolve(_idbPut('premerge_'+key,snap)).then(function(){
+    var added=0;
+    _mgAreas(S,inc).forEach(function(a){
+      var d=_mgDiff(a.cur,a.inc);
+      if(d.add.length){a.put(a.cur.concat(d.add));added+=d.add.length;}
+    });
+    saveS();
+    return added;
+  });
+}
+function mergeBackup(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var data;
+    try{
+      data=JSON.parse(ev.target.result);
+      if(!data||!data.settings||!data.warehouse)throw new Error();
+    }catch(err){alert('الملف غير صالح.');return;}
+    var plan=_mgBuild(S,data);
+    if(!plan.add){alert('لا توجد أسطر جديدة في هذا الملف، كل ما فيه موجود عندك مسبقًا ('+plan.skip+' سطر). لم يتغير شيء.');return;}
+    var warn='';
+    var a=data.settings,b=S.settings;
+    if((a.locationName||'')!==(b.locationName||'')||String(a.year||'')!==String(b.year||'')){
+      warn+='<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px">⚠️ الملف من «'+_mgEsc(a.locationName||'-')+'» ('+_mgEsc(a.year||'-')+') وبياناتك الحالية «'+_mgEsc(b.locationName||'-')+'» ('+_mgEsc(b.year||'-')+'). تأكد أنه الملف الصحيح.</div>';
+    }
+    var rows=plan.rows.map(function(r){
+      return '<div>• '+_mgEsc(r.label)+': <b style="color:#2d7a4a">+'+r.add+' جديد</b>'+(r.skip?' ، '+r.skip+' موجود مسبقًا':'')+'</div>';
+    }).join('');
+    var noid=plan.noId?'<div style="font-size:12px;color:#777;margin-top:4px">منها '+plan.noId+' سطر من نسخة قديمة بلا رقم تعريف.</div>':'';
+    var msg='<div style="text-align:right;line-height:1.8">'+warn+rows+
+      '<div style="margin-top:6px"><b>الإجمالي: سيُضاف '+plan.add+' سطر، ويُتجاهل '+plan.skip+' (موجودة عندك).</b></div>'+noid+
+      '<div style="font-size:12px;color:#555;margin-top:6px">لن يُحذف شيء من بياناتك. الأسطر المتشابهة في الصنف والسعر والعدد لكن بأرقام تعريف مختلفة تُحتسب أسطرًا منفصلة. وتُحفظ نسخة أمان تلقائيًا للتراجع.</div></div>';
+    showCM('🔀','دمج نسخة احتياطية',msg,'دمج','#2d7a4a',function(){
+      _mgApply(data).then(function(n){
+        closeCM();closeBK();showMain();
+        alert('تم الدمج: أُضيف '+n+' سطرًا. يمكنك التراجع من قائمة النسخ الاحتياطي ← التراجع عن آخر دمج.');
+      });
+    });
+  };
+  reader.readAsText(file);e.target.value='';
+}
+function undoMerge(){
+  var key='premerge_'+(activeSiteId?('site_'+activeSiteId):IDB_KEY);
+  Promise.resolve(_idbGet(key)).then(function(snap){
+    if(!snap||!snap.data){alert('لا يوجد دمج سابق للتراجع عنه.');return;}
+    var when=new Date(snap.t).toLocaleString('ar-SA');
+    showCM('↩️','التراجع عن آخر دمج','سيتم إرجاع بياناتك كما كانت قبل آخر دمج ('+_mgEsc(when)+').<br><b style="color:#c0392b">أي إدخال بعد ذلك الدمج سيُفقد.</b> المتابعة؟','تراجع','#c0392b',function(){
+      S=snap.data;saveS();_idbDelete(key);closeCM();closeBK();showMain();
+    });
+  });
 }
 
 // ── ANALYTICS ──

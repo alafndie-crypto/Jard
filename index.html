@@ -320,6 +320,13 @@ input,button{font-family:'Tajawal',sans-serif}
 .batch-actions .batch-save{flex:1;width:auto;min-width:0}
 .ios-next-btn{display:none;flex:1;min-width:0;padding:13px 6px;border:none;border-radius:14px;background:var(--navy);color:var(--gold-l);font-size:17px;font-weight:900;font-family:'Tajawal',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .batch-actions.ios-split .batch-save{font-size:14px;line-height:1.3;padding:8px 6px;white-space:normal}
+
+/* أسعار شائعة (إدخال دفعي) */
+.batch-chips{display:none;gap:6px;padding:0 12px 4px;overflow-x:auto;flex-shrink:0;align-items:center;-webkit-overflow-scrolling:touch}
+.batch-chips.show{display:flex}
+.batch-chips-lbl{flex:0 0 auto;font-size:11px;color:var(--muted);font-weight:700}
+.batch-chip{flex:0 0 auto;padding:7px 15px;border:1.5px solid var(--gold);border-radius:20px;background:#fff;color:var(--navy);font-size:16px;font-weight:800;font-family:'Tajawal',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.batch-chip:active{background:var(--gold-l)}
 </style>
 </head>
 <body>
@@ -691,6 +698,8 @@ input,button{font-family:'Tajawal',sans-serif}
   <div class="m-pin-row" id="batch-op-toggle-row" onclick="toggleBatchOldPrice()" style="margin:0 11px 8px;background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.3)">
     <span class="m-pin-lbl" id="batch-op-toggle-lbl" style="color:var(--blue);font-size:12px">🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة</span>
   </div>
+
+  <div class="batch-chips" id="batch-chips"></div>
 
   <!-- سطر الإدخال الجديد -->
   <div class="batch-add-row" id="batch-add-row">
@@ -2130,18 +2139,64 @@ function _mgBuild(cur,inc){
   });
   return tot;
 }
-function _mgApply(inc){
-  var key=activeSiteId?('site_'+activeSiteId):IDB_KEY;
-  var snap={t:Date.now(),data:JSON.parse(JSON.stringify(S))};
+function _mgApplyTo(target,inc,key,isActive){
+  var snap={t:Date.now(),data:JSON.parse(JSON.stringify(target))};
   return Promise.resolve(_idbPut('premerge_'+key,snap)).then(function(){
     var added=0;
-    _mgAreas(S,inc).forEach(function(a){
+    _mgAreas(target,inc).forEach(function(a){
       var d=_mgDiff(a.cur,a.inc);
       if(d.add.length){a.put(a.cur.concat(d.add));added+=d.add.length;}
     });
-    saveS();
-    return added;
+    if(isActive){saveS();return added;}
+    return Promise.resolve(_idbPut(key,target)).then(function(){return added;});
   });
+}
+// توحيد كتابة الاسم (الهمزات، التاء المربوطة، المسافات) للمطابقة بين اسم الموقع في الملف وعندك
+function _mgNorm(x){
+  return String(x==null?'':x).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
+}
+// أين يذهب الملف؟ الموقع الحالي، أو موقع آخر عندك بنفس الاسم، أو موقع جديد مستقل
+function _mgFindTarget(inc){
+  var inName=String(inc.settings.locationName||'').trim();
+  var n=_mgNorm(inName);
+  if(!n||_mgNorm(S.settings.locationName)===n)return Promise.resolve({kind:'active'});
+  var cands=SITES.filter(function(x){return x.id!==activeSiteId&&_mgNorm(x.name)===n;});
+  if(!cands.length)return Promise.resolve({kind:'new',name:inName});
+  return Promise.all(cands.map(function(x){return Promise.resolve(_idbGet('site_'+x.id)).then(function(d){return {site:x,data:d};});})).then(function(list){
+    list=list.filter(function(x){return x.data;});
+    if(!list.length)return {kind:'new',name:inName};
+    var same=list.filter(function(x){return String((x.data.settings||{}).year||'')===String(inc.settings.year||'');})[0];
+    var pick=same||list[0];
+    return {kind:'other',site:pick.site,data:pick.data};
+  });
+}
+function _mgNewSiteFrom(inc){
+  var base=defState();
+  var d=JSON.parse(JSON.stringify(inc));
+  d.warehouse=Object.assign({},base.warehouse,d.warehouse||{});
+  d.branch1=d.branch1||[];d.branch2=d.branch2||[];
+  var lists=Object.keys(d.warehouse).map(function(k){return d.warehouse[k];}).concat([d.branch1,d.branch2]);
+  lists.forEach(function(arr){(arr||[]).forEach(function(it){if(it&&!it.id)it.id=uid();});});
+  d.settings=Object.assign({},d.settings,{initialized:true});
+  return d;
+}
+function _mgWarn(inc,target){
+  var a=inc.settings||{},b=target.settings||{},w='';
+  function box(t){return '<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px">⚠️ '+t+'</div>';}
+  if(String(a.year||'')!==String(b.year||''))w+=box('سنة الملف ('+_mgEsc(a.year||'-')+') تختلف عن سنة الموقع ('+_mgEsc(b.year||'-')+'). تأكد أنه الملف الصحيح.');
+  var d1=a.branch1Name&&b.branch1Name&&_mgNorm(a.branch1Name)!==_mgNorm(b.branch1Name);
+  var d2=a.branch2Name&&b.branch2Name&&_mgNorm(a.branch2Name)!==_mgNorm(b.branch2Name);
+  if(d1||d2)w+=box('أسماء الفروع داخل الملف ('+_mgEsc(a.branch1Name||'-')+' / '+_mgEsc(a.branch2Name||'-')+') تختلف عن عندك ('+_mgEsc(b.branch1Name||'-')+' / '+_mgEsc(b.branch2Name||'-')+'). الفرع الأول يُدمج في الأول والثاني في الثاني.');
+  return w;
+}
+function _mgMsg(head,plan,warn,tail){
+  var rows=plan.rows.map(function(r){
+    return '<div>• '+_mgEsc(r.label)+': <b style="color:#2d7a4a">+'+r.add+' جديد</b>'+(r.skip?' ، '+r.skip+' موجود مسبقًا':'')+'</div>';
+  }).join('');
+  var noid=plan.noId?'<div style="font-size:12px;color:#777;margin-top:4px">منها '+plan.noId+' سطر من نسخة قديمة بلا رقم تعريف.</div>':'';
+  return '<div style="text-align:right;line-height:1.8">'+head+warn+rows+
+    '<div style="margin-top:6px"><b>الإجمالي: سيُضاف '+plan.add+' سطر'+(plan.skip?'، ويُتجاهل '+plan.skip+' (موجودة مسبقًا)':'')+'.</b></div>'+noid+
+    '<div style="font-size:12px;color:#555;margin-top:6px">'+tail+'</div></div>';
 }
 function mergeBackup(e){
   var file=e.target.files[0];if(!file)return;
@@ -2152,24 +2207,43 @@ function mergeBackup(e){
       data=JSON.parse(ev.target.result);
       if(!data||!data.settings||!data.warehouse)throw new Error();
     }catch(err){alert('الملف غير صالح.');return;}
-    var plan=_mgBuild(S,data);
-    if(!plan.add){alert('لا توجد أسطر جديدة في هذا الملف، كل ما فيه موجود عندك مسبقًا ('+plan.skip+' سطر). لم يتغير شيء.');return;}
-    var warn='';
-    var a=data.settings,b=S.settings;
-    if((a.locationName||'')!==(b.locationName||'')||String(a.year||'')!==String(b.year||'')){
-      warn+='<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px">⚠️ الملف من «'+_mgEsc(a.locationName||'-')+'» ('+_mgEsc(a.year||'-')+') وبياناتك الحالية «'+_mgEsc(b.locationName||'-')+'» ('+_mgEsc(b.year||'-')+'). تأكد أنه الملف الصحيح.</div>';
-    }
-    var rows=plan.rows.map(function(r){
-      return '<div>• '+_mgEsc(r.label)+': <b style="color:#2d7a4a">+'+r.add+' جديد</b>'+(r.skip?' ، '+r.skip+' موجود مسبقًا':'')+'</div>';
-    }).join('');
-    var noid=plan.noId?'<div style="font-size:12px;color:#777;margin-top:4px">منها '+plan.noId+' سطر من نسخة قديمة بلا رقم تعريف.</div>':'';
-    var msg='<div style="text-align:right;line-height:1.8">'+warn+rows+
-      '<div style="margin-top:6px"><b>الإجمالي: سيُضاف '+plan.add+' سطر، ويُتجاهل '+plan.skip+' (موجودة عندك).</b></div>'+noid+
-      '<div style="font-size:12px;color:#555;margin-top:6px">لن يُحذف شيء من بياناتك. الأسطر المتشابهة في الصنف والسعر والعدد لكن بأرقام تعريف مختلفة تُحتسب أسطرًا منفصلة. وتُحفظ نسخة أمان تلقائيًا للتراجع.</div></div>';
-    showCM('🔀','دمج نسخة احتياطية',msg,'دمج','#2d7a4a',function(){
-      _mgApply(data).then(function(n){
-        closeCM();closeBK();showMain();
-        alert('تم الدمج: أُضيف '+n+' سطرًا. يمكنك التراجع من قائمة النسخ الاحتياطي ← التراجع عن آخر دمج.');
+    if(_isLocked||_isAddOnly){alert('البيانات محمية. أدخل الرقم السري لفتح القفل أولاً.');return;}
+    if(!S.settings||!S.settings.initialized){alert('أكمل إعداد الموقع الحالي أولاً ثم ادمج.');return;}
+    _mgFindTarget(data).then(function(t){
+      var inName=String(data.settings.locationName||'').trim();
+      var curName=S.settings.locationName||'';
+      var safeTail='لن يُحذف شيء من بياناتك. الأسطر المتشابهة في الصنف والسعر والعدد لكن بأرقام تعريف مختلفة تُحتسب أسطرًا منفصلة. وتُحفظ نسخة أمان تلقائيًا للتراجع.';
+      if(t.kind==='new'){
+        var empty=defState();empty.settings=data.settings;
+        var plan0=_mgBuild(empty,data);
+        if(!plan0.add){alert('الملف لا يحتوي أسطرًا.');return;}
+        var head0='<div style="background:#e8f0fe;border-radius:8px;padding:6px 8px;margin:0 0 6px;font-size:12.5px">📍 الملف من «'+_mgEsc(inName)+'» ولا يوجد عندك موقع بهذا الاسم. سيُنشأ <b>موقع مستقل جديد</b> باسم «'+_mgEsc(inName)+'»، ولن تُضاف بياناته إلى «'+_mgEsc(curName)+'».</div>';
+        var msg0=_mgMsg(head0,plan0,'','يمكنك الانتقال إليه لاحقًا من 🏢 إدارة المواقع، ويمكن حذفه من هناك إن أردت.');
+        showCM('🔀','موقع جديد من نسخة احتياطية',msg0,'إنشاء الموقع','#2d7a4a',function(){
+          var d=_mgNewSiteFrom(data);
+          var id=uid();
+          SITES.push({id:id,name:inName});
+          Promise.resolve(_idbPut('sites_index',SITES)).then(function(){return _idbPut('site_'+id,d);}).then(function(){
+            closeCM();closeBK();
+            alert('تم إنشاء الموقع «'+inName+'» بشكل مستقل ('+plan0.add+' سطرًا). للانتقال إليه: اضغط 🏢 إدارة المواقع ← انتقال.');
+          });
+        });
+        return;
+      }
+      var target=t.kind==='other'?t.data:S;
+      var key=t.kind==='other'?('site_'+t.site.id):(activeSiteId?('site_'+activeSiteId):IDB_KEY);
+      var isActive=t.kind==='active';
+      var plan=_mgBuild(target,data);
+      if(!plan.add){alert('لا توجد أسطر جديدة في هذا الملف، كل ما فيه موجود عندك مسبقًا ('+plan.skip+' سطر). لم يتغير شيء.');return;}
+      var head='';
+      if(t.kind==='other')head='<div style="background:#e8f0fe;border-radius:8px;padding:6px 8px;margin:0 0 6px;font-size:12.5px">📍 الملف من «'+_mgEsc(inName)+'» وهو موجود عندك كموقع مستقل، لذلك سيُدمج <b>فيه</b> وليس في الموقع الحالي «'+_mgEsc(curName)+'».</div>';
+      var msg=_mgMsg(head,plan,_mgWarn(data,target),safeTail);
+      showCM('🔀','دمج نسخة احتياطية',msg,'دمج','#2d7a4a',function(){
+        _mgApplyTo(target,data,key,isActive).then(function(n){
+          closeCM();closeBK();
+          if(isActive){showMain();alert('تم الدمج: أُضيف '+n+' سطرًا. يمكنك التراجع من قائمة النسخ الاحتياطي ← التراجع عن آخر دمج.');}
+          else alert('تم الدمج في موقع «'+t.site.name+'»: أُضيف '+n+' سطرًا. للانتقال إليه: اضغط 🏢 إدارة المواقع ← انتقال. (التراجع عن هذا الدمج يكون من داخل ذلك الموقع.)');
+        });
       });
     });
   };
@@ -2360,12 +2434,42 @@ function openBatch(){
   setTimeout(()=>document.getElementById('batch-cat-sel').focus(),200);
 }
 
+// ── أسعار شائعة: أزرار سريعة تحت الإدخال تُحسب من بياناتك (أولًا من نفس الصنف) ──
+function _renderPriceChips(){
+  var el=document.getElementById('batch-chips');if(!el)return;
+  if(!_batchCat){el.className='batch-chips';el.innerHTML='';return;}
+  var all={},cat={};
+  function add(p,c){if(!(p>0))return;all[p]=(all[p]||0)+1;if(c===_batchCat)cat[p]=(cat[p]||0)+1;}
+  function scan(arr){(arr||[]).forEach(function(it){if(it)add(it.p,it.cat);});}
+  Object.keys(S.warehouse||{}).forEach(function(k){scan(S.warehouse[k]);});
+  scan(S.branch1);scan(S.branch2);
+  _batchRows.forEach(function(r){add(r.p,_batchCat);});
+  function top(m,n){return Object.keys(m).sort(function(a,b){return (m[b]-m[a])||(b-a);}).slice(0,n);}
+  var pick=top(cat,6);
+  if(pick.length<6)top(all,12).forEach(function(k){if(pick.length<6&&pick.indexOf(k)===-1)pick.push(k);});
+  pick.sort(function(a,b){return a-b;});
+  if(!pick.length){el.className='batch-chips';el.innerHTML='';return;}
+  el.innerHTML='<span class="batch-chips-lbl">الأكثر استخدامًا</span>'+pick.map(function(k){return '<button type="button" class="batch-chip" data-p="'+k+'">'+k+'</button>';}).join('');
+  el.className='batch-chips show';
+}
+(function(){
+  var el=document.getElementById('batch-chips');if(!el)return;
+  el.addEventListener('mousedown',function(e){e.preventDefault();});
+  el.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.batch-chip'):null;if(!b)return;
+    var inp=document.getElementById('b-np');if(inp.disabled)return;
+    inp.value=b.getAttribute('data-p');
+    document.getElementById('b-nc').focus();
+  });
+})();
+
 function _setBatchInputsLocked(locked){
   const addRow=document.getElementById('batch-add-row');
   addRow.style.opacity=locked?'0.35':'1';
   addRow.style.pointerEvents=locked?'none':'';
   document.getElementById('b-np').disabled=locked;
   document.getElementById('b-nc').disabled=locked;
+  _renderPriceChips();
 }
 
 function closeBatch(){

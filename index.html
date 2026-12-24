@@ -4251,6 +4251,15 @@ function applyLock(lock){
 /* شريط تراجع صغير أسفل اليسار */
 .undo-bar{left:10px!important;right:auto!important;transform:none!important;direction:rtl;padding:5px 6px 5px 10px!important;gap:8px!important;font-size:11px!important;line-height:1.35;border-radius:12px!important;max-width:min(230px,calc(100vw - 20px))!important;text-align:right!important}
 .undo-btn{flex:none;padding:5px 9px!important;font-size:11px!important;border-radius:8px!important;white-space:nowrap;min-height:0!important}
+/* تمييز السعر والعدد بألوان هادئة */
+.item-row .item-nums>.i-blk{border-radius:10px;padding:5px 3px;border:1px solid transparent;text-align:center}
+.item-row .item-nums>.i-blk:nth-child(1){background:#eaf1fb;border-color:#d3e0f3}
+.item-row .item-nums>.i-blk:nth-child(1) .i-val{color:#24528a}
+.item-row .item-nums>.i-blk:nth-child(2){background:#fbf3e3;border-color:#efe0bd}
+.item-row .item-nums>.i-blk:nth-child(2) .i-val{color:#80561a}
+.item-row .item-nums>.i-blk:nth-child(3){background:#e9f5f0;border-color:#cfe7dd}
+.item-row .item-nums .i-val{font-weight:900}
+.item-row:nth-child(even){background:#f4f7f8}
 #wd-modal{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.6);padding:14px}
 #wd-modal.open{display:flex}
 .wd-box{background:#fff;color:#1a1a1a;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:92vh;overflow:auto;direction:rtl;font-family:'Tajawal',sans-serif}

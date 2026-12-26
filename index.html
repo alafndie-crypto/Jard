@@ -1655,6 +1655,7 @@ let _bulkMoveMode=false;
 let _bulkSelectedIds=new Set();
 let _bulkDeleteMode=false;
 let _bulkDeleteSelectedIds=new Set();
+function _fmtTs(ts){if(!ts)return '';const d=new Date(ts);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes());}
 function renderCurrent(){
   const allItems=curItems();
   const q=_normalizeSearch(_searchQuery);
@@ -1674,11 +1675,11 @@ function renderCurrent(){
     const ci=g[cat],ct=sum(ci);
     const _renameBtn=(_isLocked||_isAddOnly)?'':`<button onclick="renameCat('${encodeURIComponent(cat)}')" style="background:rgba(255,255,255,0.18);border:none;border-radius:8px;padding:4px 10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer">✏️ تغيير</button>`;
     html+=`<div class="cat-grp"><div class="cat-hdr"><span class="cat-name">${cat}</span><span style="display:flex;align-items:center;gap:8px"><span class="cat-sub">${fmt(ct)} ريال</span>${_renameBtn}</span></div>`;
-    ci.forEach(it=>{const _src=it._mergeSource?`<span class="merge-source-tag">نسخة ${_mgEsc(it._mergeSource)}</span>`:'';const _srcStyle=it._mergeSource?_mgSourceStyle(it._mergeSource,it._mergeColor):'';html+=`<div class="item-row" style="${_srcStyle}">${(_bulkMoveMode||_bulkDeleteMode)&&canManage?`<label class="bulk-check"><input type="checkbox" ${(_bulkMoveMode?_bulkSelectedIds:_bulkDeleteSelectedIds).has(String(it.id))?'checked':''} onchange="toggleCurrentSelection('${String(it.id).replace(/'/g, '&#39;')}',this.checked)"><span></span></label>`:''}<div class="item-nums">
+    ci.forEach(it=>{const _src=it._mergeSource?`<span class="merge-source-tag">نسخة ${_mgEsc(it._mergeSource)}</span>`:'';const _srcStyle=it._mergeSource?_mgSourceStyle(it._mergeSource,it._mergeColor):'';const _tsHtml=it.ts?`<div style="font-size:9px;color:var(--muted);text-align:center;margin-top:3px;direction:ltr;font-weight:500;white-space:nowrap">${_fmtTs(it.ts)}</div>`:'';html+=`<div class="item-row" style="${_srcStyle}">${(_bulkMoveMode||_bulkDeleteMode)&&canManage?`<label class="bulk-check"><input type="checkbox" ${(_bulkMoveMode?_bulkSelectedIds:_bulkDeleteSelectedIds).has(String(it.id))?'checked':''} onchange="toggleCurrentSelection('${String(it.id).replace(/'/g, '&#39;')}',this.checked)"><span></span></label>`:''}<div style="flex:1;min-width:0"><div class="item-nums">
       <div class="i-blk"><span class="i-lbl">السعر</span><span class="i-val">${fmt(it.p)}${it.op?`<span style="display:block;font-size:9px;font-weight:700;color:var(--blue)">🏷️ قديم: ${fmt(it.op)}</span>`:''}</span></div>
       <div class="i-blk"><span class="i-lbl">العدد</span><span class="i-val">${fmt(it.c)}</span></div>
       <div class="i-blk"><span class="i-lbl">الإجمالي</span><span class="i-val tot">${fmt(it.p*it.c)}</span></div>
-      </div>${_src}${(_isLocked||_isAddOnly)?'':`<div class="item-acts"><button class="act-btn" aria-label="تعديل الصنف" title="تعديل الصنف" onclick="editItem('${it.id}')">✏️</button><button class="act-btn" aria-label="حذف الصنف" title="حذف الصنف" onclick="confirmDel('${it.id}')">🗑️</button></div>`}</div>`;});
+      </div>${_tsHtml}</div>${_src}${(_isLocked||_isAddOnly)?'':`<div class="item-acts"><button class="act-btn" aria-label="تعديل الصنف" title="تعديل الصنف" onclick="editItem('${it.id}')">✏️</button><button class="act-btn" aria-label="حذف الصنف" title="حذف الصنف" onclick="confirmDel('${it.id}')">🗑️</button></div>`}</div>`;});
     html+='</div>';
   });
   el.innerHTML=html;
@@ -2113,7 +2114,7 @@ function saveItem(){
     savedAddTarget=target;
     const targetItems=_addTargetItems(target);
     if(!targetItems){alert('تعذر تحديد مكان الإدخال');return;}
-    targetItems.push({id:uid(),p,c,cat,...(op?{op}:{})});
+    targetItems.push({id:uid(),p,c,cat,ts:Date.now(),...(op?{op}:{})});
   }
   if(editId)setCurItems(items);
   if(movedUndo){window._undoItem=null;window._undoAction={type:'moveItem',siteId:activeSiteId,...movedUndo};_showUndoBar('تم نقل الصنف — يمكنك التراجع',30000);}
@@ -3778,7 +3779,7 @@ function addBatchRow(){
   if(!p||p<=0){document.getElementById('b-np').focus();return;}
   if(!c||c<=0){document.getElementById('b-nc').focus();return;}
   if(!Number.isInteger(c)){alert('العدد يجب أن يكون رقمًا صحيحًا دون كسور. لم يتم تغيير القيمة.');document.getElementById('b-nc').focus();return;}
-  _batchRows.push({id:uid(),p,c,...(op?{op}:{})});
+  _batchRows.push({id:uid(),p,c,ts:Date.now(),...(op?{op}:{})});
   document.getElementById('b-np').value='';
   document.getElementById('b-nc').value='';
   document.getElementById('b-nop').value='';
@@ -3837,7 +3838,7 @@ function _commitBatchRows(){
   const items=_batchTargetItems(_batchTarget);
   if(!items){alert('تعذر تحديد مكان الحفظ');return false;}
   if(_batchRows.some(r=>!(r.p>0)||!(r.c>0)||!Number.isInteger(Number(r.c)))){alert('يوجد سطر بسعر أو عدد غير صحيح. يجب أن يكون العدد رقمًا صحيحًا دون كسور. راجعه قبل الحفظ.');return false;}
-  _batchRows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:_batchCat,...(r.op?{op:r.op}:{})}));
+  _batchRows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:_batchCat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));
   saveS();renderCurrent();updateAllTotals();
   _batchRows=[];
   _renderBatchRows();
@@ -3935,7 +3936,7 @@ function addNavigationRow(){
   if(!_navCat){alert('اختر الصنف أولاً');document.getElementById('nav-cat-sel').focus();return;}
   let p=parseFloat(document.getElementById('nav-price').value),c=Number(document.getElementById('nav-count').value),op=parseFloat(document.getElementById('nav-op').value);
   if(!(p>0)){document.getElementById('nav-price').focus();return;}if(!(c>0)){document.getElementById('nav-count').focus();return;}if(!Number.isInteger(c)){alert('العدد يجب أن يكون رقمًا صحيحًا دون كسور. لم يتم تغيير القيمة.');document.getElementById('nav-count').focus();return;}
-  _navRows.push({p,c,...(_navShowOP&&op>0?{op}:{})});
+  _navRows.push({p,c,ts:Date.now(),...(_navShowOP&&op>0?{op}:{})});
   document.getElementById('nav-price').value='';document.getElementById('nav-count').value='';document.getElementById('nav-op').value='';
   _navStoreCurrent();_navRender();document.getElementById(_navShowOP?'nav-op':'nav-price').focus();
 }
@@ -3974,7 +3975,7 @@ function saveNavigationRows(closeAfter){
     if(d.pval||d.cval||d.opval){alert('يوجد سعر أو عدد لم تضفهما إلى القائمة في '+_navLabel(target)+'. اضغط Enter لإضافة السطر أولاً.');_navTarget=target;document.getElementById('nav-target').value=target;_navRestore(target);return false;}
     if(d.rows.some(r=>!(r.p>0)||!(r.c>0)||!Number.isInteger(Number(r.c)))){alert('راجع السعر والعدد في '+_navLabel(target)+'؛ يجب أن يكون العدد رقمًا صحيحًا دون كسور.');_navTarget=target;document.getElementById('nav-target').value=target;_navRestore(target);return false;}
   }
-  pending.forEach(([target,d])=>{const items=_batchTargetItems(target);if(!items)throw new Error('وجهة غير صالحة: '+target);d.rows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:d.cat,...(r.op?{op:r.op}:{})}));});
+  pending.forEach(([target,d])=>{const items=_batchTargetItems(target);if(!items)throw new Error('وجهة غير صالحة: '+target);d.rows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:d.cat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));});
   const finalTarget=_navTarget;_navDrafts={};_navPersist();saveS();_navSetMainTarget(finalTarget);updateAllTotals();
   _navRows=[];_navCat='';_navShowOP=false;_navRender();_navSetInputs();
   if(closeAfter!==false){document.getElementById('nav-entry-screen').classList.remove('open');}
@@ -4363,7 +4364,7 @@ function executeWithdraw(){
     if(ch.after)list[ch.index]={...ch.after};else list.splice(ch.index,1);
   });
   let added=null;
-  if(dest){added={id:uid(),p:price,c:n,cat:name};_itemsForTarget(dest).push({...added});}
+  if(dest){added={id:uid(),p:price,c:n,cat:name,ts:Date.now()};_itemsForTarget(dest).push({...added});}
   window._undoItem=null;
   window._undoAction={type:'withdraw',siteId:activeSiteId,changes,dest,added};
   saveS();renderCurrent();updateAllTotals();

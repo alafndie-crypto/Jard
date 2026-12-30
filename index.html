@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title>الجرد</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1265,8 +1265,10 @@ body{width:100%;max-width:560px;min-height:100vh;margin-inline:auto;overflow-x:c
       <option value="__other__">✏️ صنف آخر...</option>
     </select>
     <input type="text" class="batch-cat-inp" id="batch-cat-inp" placeholder="اكتب الصنف" oninput="onBatchCatCustom()">
+  <div class="m-pin-row" id="batch-op-toggle-row" onclick="toggleBatchOldPrice()" style="margin:0 11px 8px;background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.3)">
+    <span class="m-pin-lbl" id="batch-op-toggle-lbl" style="color:var(--blue);font-size:12px">🏷️ سعر قديم</span>
   </div>
-
+  </div>
   <!-- رؤوس الأعمدة -->
   <div class="batch-cols" id="batch-cols">
     <div class="batch-col-lbl" id="batch-col-op" style="display:none">سعر قديم</div>
@@ -1277,11 +1279,6 @@ body{width:100%;max-width:560px;min-height:100vh;margin-inline:auto;overflow-x:c
 
   <!-- السطور المُدخَلة -->
   <div class="batch-rows" id="batch-rows"></div>
-
-  <!-- زر إضافة سعر قديم للدفعة -->
-  <div class="m-pin-row" id="batch-op-toggle-row" onclick="toggleBatchOldPrice()" style="margin:0 11px 8px;background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.3)">
-    <span class="m-pin-lbl" id="batch-op-toggle-lbl" style="color:var(--blue);font-size:12px">🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة</span>
-  </div>
 
   <div class="batch-chips" id="batch-chips"></div>
 
@@ -1316,20 +1313,25 @@ body{width:100%;max-width:560px;min-height:100vh;margin-inline:auto;overflow-x:c
     <div class="batch-hdr-info"><div class="batch-hdr-title">➕ الإدخال والتنقلات</div><div class="batch-hdr-loc" id="nav-entry-loc">إدخال عدة أصناف والتنقل بين الوجهات</div></div>
     <div style="color:var(--gold-l);font-size:20px">✦</div>
   </div>
-  <div class="batch-cat-bar" style="display:block">
+  <div class="nav-top-row">
+<div class="nav-top-item">
     <label class="batch-cat-lbl" for="nav-target" style="display:block;margin-bottom:6px">📍 وجهة الإدخال</label>
     <select class="batch-cat-sel" id="nav-target" style="width:100%" onchange="changeNavigationTarget(this.value)"></select>
   </div>
-  <div class="batch-cat-bar">
+  <div class="nav-top-item">
     <span class="batch-cat-lbl">الصنف:</span>
     <select class="batch-cat-sel" id="nav-cat-sel" onchange="onNavigationCatChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();if(this.value && this.value!=='__other__')document.getElementById('nav-price').focus();}">
       <option value="">— اختر الصنف —</option><option>نسائي</option><option>رجالي</option><option>بناتي</option><option>ولادي</option><option>مواليد</option><option>ألعاب</option><option>كماليات</option><option>أحذية</option><option>داخلي</option><option>شنطه</option><option value="__other__">✏️ صنف آخر...</option>
     </select>
     <input type="text" class="batch-cat-inp" id="nav-cat-inp" placeholder="اكتب الصنف" oninput="onNavigationCatCustom()" onkeydown="if(event.key==='Enter'){event.preventDefault();if(this.value.trim())document.getElementById('nav-price').focus();}">
   </div>
+  <div class="m-pin-row" id="nav-op-toggle" onclick="toggleNavigationOldPrice()" style="margin:0 11px 8px;background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.3)"><span class="m-pin-lbl" id="nav-op-label" style="color:var(--blue);font-size:12px">🏷️ سعر قديم</span></div></div>
   <div class="batch-cols" id="nav-cols"><div class="batch-col-lbl" id="nav-col-op" style="display:none">سعر قديم</div><div class="batch-col-lbl">السعر</div><div class="batch-col-lbl">العدد</div><div></div></div>
   <div class="batch-rows" id="nav-rows"></div>
-  <div class="m-pin-row" id="nav-op-toggle" onclick="toggleNavigationOldPrice()" style="margin:0 11px 8px;background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.3)"><span class="m-pin-lbl" id="nav-op-label" style="color:var(--blue);font-size:12px">🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة</span></div>
+  
+
+  <!-- زر إضافة سعر قديم للدفعة -->
+  
   <div class="batch-add-row" id="nav-add-row"><input type="number" class="batch-add-inp" id="nav-op" placeholder="السعر القديم" style="display:none" disabled><input type="number" class="batch-add-inp" id="nav-price" placeholder="السعر" disabled><input type="number" class="batch-add-inp" id="nav-count" placeholder="العدد" disabled><button class="batch-add-btn" type="button" onclick="addNavigationRow()">＋</button></div>
   <div class="batch-footer"><div class="batch-total-bar"><div><div class="batch-total-lbl">إجمالي هذه الوجهة</div><div class="batch-count" id="nav-count-label">0 سطر</div></div><div class="batch-total-val" id="nav-total">0 ريال</div></div><div class="batch-actions"><button type="button" class="nav-next-btn" id="nav-next-btn">التالي ←</button><button type="button" class="batch-save" id="nav-save" onclick="saveNavigationRows(true)" disabled>حفظ الكل ✓</button></div></div>
 </div>
@@ -1916,7 +1918,7 @@ let _showOP=false;
 function toggleOldPriceField(){
   _showOP=!_showOP;
   document.getElementById('op-field').style.display=_showOP?'':'none';
-  document.getElementById('op-toggle-lbl').textContent=_showOP?'🏷️ إخفاء السعر القديم':'🏷️ إضافة سعر قديم (اختياري)';
+  document.getElementById('op-toggle-lbl').textContent=_showOP?'✖ إخفاء القديم':'🏷️ إضافة سعر قديم (اختياري)';
   if(!_showOP)document.getElementById('inp-op').value='';
   else setTimeout(()=>document.getElementById('inp-op').focus(),80);
   if(!editId)_captureAddDraft();
@@ -1968,7 +1970,7 @@ function _restoreAddDraft(target){
   badge.classList.toggle('show',!!(_pinCat&&_pinnedCat));
   badge.textContent=_pinnedCat?'📌 مثبّت: '+_pinnedCat:'📌 الصنف مثبّت';
   _resetOldPriceField();
-  if(d&&d.showOP){_showOP=true;document.getElementById('op-field').style.display='';document.getElementById('op-toggle-lbl').textContent='🏷️ إخفاء السعر القديم';document.getElementById('inp-op').value=d.op||'';}
+  if(d&&d.showOP){_showOP=true;document.getElementById('op-field').style.display='';document.getElementById('op-toggle-lbl').textContent='✖ إخفاء القديم';document.getElementById('inp-op').value=d.op||'';}
   calcPrev();
 }
 function _renderAddTargets(selected){
@@ -2010,7 +2012,7 @@ function editItem(id){
   if(it.op){
     _showOP=true;
     document.getElementById('op-field').style.display='';
-    document.getElementById('op-toggle-lbl').textContent='🏷️ إخفاء السعر القديم';
+    document.getElementById('op-toggle-lbl').textContent='✖ إخفاء القديم';
     document.getElementById('inp-op').value=it.op;
   } else {
     _resetOldPriceField();
@@ -3630,7 +3632,7 @@ function _batchTargetItems(value){
 function toggleBatchOldPrice(){
   _batchShowOP=!_batchShowOP;
   document.getElementById('b-nop').style.display=_batchShowOP?'':'none';
-  document.getElementById('batch-op-toggle-lbl').textContent=_batchShowOP?'🏷️ إخفاء السعر القديم':'🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة';
+  document.getElementById('batch-op-toggle-lbl').textContent=_batchShowOP?'✖ إخفاء القديم':'🏷️ سعر قديم';
   document.getElementById('batch-add-row').classList.toggle('with-op',_batchShowOP);
   document.getElementById('batch-cols').classList.toggle('with-op',_batchShowOP);
   document.getElementById('batch-col-op').style.display=_batchShowOP?'':'none';
@@ -3641,7 +3643,7 @@ function _resetBatchOP(){
   _batchShowOP=false;
   document.getElementById('b-nop').value='';
   document.getElementById('b-nop').style.display='none';
-  document.getElementById('batch-op-toggle-lbl').textContent='🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة';
+  document.getElementById('batch-op-toggle-lbl').textContent='🏷️ سعر قديم';
   document.getElementById('batch-add-row').classList.remove('with-op');
   document.getElementById('batch-cols').classList.remove('with-op');
   document.getElementById('batch-col-op').style.display='none';
@@ -3723,13 +3725,6 @@ function closeBatch(){
 }
 
 function onBatchCatChange(val){
-  if(_batchRows.length && _batchCat && val!==_batchCat){
-    if(!_commitBatchRows())return;
-  } else if(_batchRows.length && !_batchCat){
-    alert('لا يمكن تغيير الصنف قبل تحديد اسم الصنف للسطور الموجودة.');
-    document.getElementById('batch-cat-sel').value='__other__';
-    return;
-  }
   if(val==='__other__'){
     document.getElementById('batch-cat-inp').style.display='block';
     document.getElementById('batch-cat-inp').value='';
@@ -3751,7 +3746,6 @@ function onBatchCatChange(val){
 
 function onBatchCatCustom(){
   const nextCat=document.getElementById('batch-cat-inp').value.trim();
-  if(_batchRows.length&&_batchCat&&nextCat!==_batchCat){alert('لديك سطور للصنف «'+_batchCat+'». احفظ السطور أولاً قبل تغيير اسم الصنف حتى لا تتغير أسماؤها.');document.getElementById('batch-cat-inp').value=_batchCat;return;}
   _batchCat=nextCat;
   if(_batchCat.length>0){
     _setBatchInputsLocked(false);
@@ -3779,7 +3773,7 @@ function addBatchRow(){
   if(!p||p<=0){document.getElementById('b-np').focus();return;}
   if(!c||c<=0){document.getElementById('b-nc').focus();return;}
   if(!Number.isInteger(c)){alert('العدد يجب أن يكون رقمًا صحيحًا دون كسور. لم يتم تغيير القيمة.');document.getElementById('b-nc').focus();return;}
-  _batchRows.push({id:uid(),p,c,ts:Date.now(),...(op?{op}:{})});
+  _batchRows.push({id:uid(),p,c,cat:_batchCat,ts:Date.now(),...(op?{op}:{})});
   document.getElementById('b-np').value='';
   document.getElementById('b-nc').value='';
   document.getElementById('b-nop').value='';
@@ -3794,20 +3788,26 @@ function delBatchRow(idx){
   _updateBatchFooter();
 }
 
+function _batchEsc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function _renderBatchRows(){
   const el=document.getElementById('batch-rows');
   if(!_batchRows.length){
     el.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;font-weight:600">أدخل السعر والعدد ثم اضغط ＋</div>';
     return;
   }
-  el.innerHTML=_batchRows.map((r,i)=>`
+  let prevCat=null;
+  el.innerHTML=_batchRows.map((r,i)=>{
+    const cat=r.cat||_batchCat||'';
+    const head=cat!==prevCat?`<div class="nav-cat-head">${_batchEsc(cat)}</div>`:'';
+    prevCat=cat;
+    return head+`
     <div class="batch-row${_batchShowOP?' with-op':''}">
       ${_batchShowOP?`<input class="batch-inp" type="number" value="${r.op||''}" placeholder="—" inputmode="decimal" onchange="_editBatchRow(${i},'op',this.value)">`:''}
       <input class="batch-inp" type="number" value="${r.p}" inputmode="decimal" onchange="_editBatchRow(${i},'p',this.value)">
       <input class="batch-inp" type="number" value="${r.c}" inputmode="numeric" onchange="_editBatchRow(${i},'c',this.value)">
       <button class="batch-del" onclick="delBatchRow(${i})">🗑️</button>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
   el.scrollTop=el.scrollHeight;
 }
 
@@ -3825,7 +3825,7 @@ function _updateBatchFooter(){
   const total=_batchRows.reduce((s,r)=>s+r.p*r.c,0);
   document.getElementById('batch-total').textContent=fmt(total)+' ريال';
   document.getElementById('batch-count').textContent=_batchRows.length+' سطر';
-  const canSave=_batchRows.length>0&&_batchCat.length>0;
+  const canSave=_batchRows.length>0&&_batchRows.every(r=>r.cat||_batchCat);
   document.getElementById('batch-save-btn').disabled=!canSave;
   document.getElementById('batch-save-btn').textContent=canSave
     ?`حفظ ${_batchRows.length} سطر إلى ${_batchTargetLabel(_batchTarget)} ✓`
@@ -3833,12 +3833,12 @@ function _updateBatchFooter(){
 }
 
 function _commitBatchRows(){
-  if(!_batchCat){alert('الرجاء اختيار الصنف');return false;}
+  if(_batchRows.some(r=>!(r.cat||_batchCat))){alert('الرجاء اختيار الصنف');return false;}
   if(!_batchRows.length)return true;
   const items=_batchTargetItems(_batchTarget);
   if(!items){alert('تعذر تحديد مكان الحفظ');return false;}
   if(_batchRows.some(r=>!(r.p>0)||!(r.c>0)||!Number.isInteger(Number(r.c)))){alert('يوجد سطر بسعر أو عدد غير صحيح. يجب أن يكون العدد رقمًا صحيحًا دون كسور. راجعه قبل الحفظ.');return false;}
-  _batchRows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:_batchCat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));
+  _batchRows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:r.cat||_batchCat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));
   saveS();renderCurrent();updateAllTotals();
   _batchRows=[];
   _renderBatchRows();
@@ -3847,8 +3847,7 @@ function _commitBatchRows(){
 }
 
 function saveBatch(){
-  if(!_batchCat){alert('الرجاء اختيار الصنف');return;}
-  if(!_batchRows.length){alert('لا توجد سطور للحفظ');return;}
+    if(!_batchRows.length){alert('لا توجد سطور للحفظ');return;}
   if(!_commitBatchRows())return;
   const btn=document.getElementById('batch-save-btn');
   btn.textContent='✅ تم الحفظ في '+_batchTargetLabel(_batchTarget);
@@ -3891,7 +3890,7 @@ function _navRestore(v){
   document.getElementById('nav-cat-inp').style.display=_navCat&&!['نسائي','رجالي','بناتي','ولادي','مواليد','ألعاب','كماليات','أحذية','داخلي','شنطه'].includes(_navCat)?'block':'none';
   document.getElementById('nav-cat-inp').value=document.getElementById('nav-cat-sel').value==='__other__'?_navCat:'';
   document.getElementById('nav-op').style.display=_navShowOP?'':'none';
-  document.getElementById('nav-op-label').textContent=_navShowOP?'🏷️ إخفاء السعر القديم':'🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة';
+  document.getElementById('nav-op-label').textContent=_navShowOP?'✖ إخفاء القديم':'🏷️ سعر قديم';
   document.getElementById('nav-add-row').classList.toggle('with-op',_navShowOP);document.getElementById('nav-cols').classList.toggle('with-op',_navShowOP);document.getElementById('nav-col-op').style.display=_navShowOP?'':'none';
   document.getElementById('nav-entry-loc').textContent=_navLabel(v);_navSetInputs();_navRender();
 }
@@ -3901,7 +3900,7 @@ function openNavigationEntry(){
   let sel=document.getElementById('nav-target');sel.innerHTML='';let placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='— اختر جهة الإدخال أولاً —';sel.appendChild(placeholder);_navTargets().forEach(o=>{let x=document.createElement('option');x.value=o.value;x.textContent=o.label;sel.appendChild(x);});sel.value='';
   document.getElementById('nav-cat-sel').value='';document.getElementById('nav-cat-inp').value='';document.getElementById('nav-cat-inp').style.display='none';
   document.getElementById('nav-price').value='';document.getElementById('nav-count').value='';document.getElementById('nav-op').value='';
-  document.getElementById('nav-op').style.display='none';document.getElementById('nav-op-label').textContent='🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة';
+  document.getElementById('nav-op').style.display='none';document.getElementById('nav-op-label').textContent='🏷️ سعر قديم';
   document.getElementById('nav-add-row').classList.remove('with-op');document.getElementById('nav-cols').classList.remove('with-op');document.getElementById('nav-col-op').style.display='none';
   document.getElementById('nav-entry-loc').textContent='اختر جهة الإدخال للمتابعة';_navSetInputs();_navRender();document.getElementById('nav-entry-screen').classList.add('open');
   // ابدأ باختيار جهة الإدخال؛ ولا تظهر بيانات أي وجهة قبل اختيارها صراحةً.
@@ -3910,7 +3909,7 @@ function openNavigationEntry(){
 function changeNavigationTarget(v){if(v===_navTarget)return;if(!v){_navTarget='';_navRows=[];_navCat='';_navSetInputs();_navRender();return;}if(_navTarget)_navStoreCurrent();_navTarget=v;_navRestore(v);setTimeout(()=>{const cat=document.getElementById('nav-cat-sel');if(cat&&!cat.disabled)cat.focus();},30);}
 function onNavigationCatChange(v){
   if(!_navTarget){alert('اختر جهة الإدخال أولاً');document.getElementById('nav-target').focus();return;}
-  if(_navRows.length&&_navCat&&v!==_navCat){alert('لديك سطور للصنف الحالي. احفظها أولاً قبل تغيير الصنف.');document.getElementById('nav-cat-sel').value=_navCat;return;}
+  
   if(v==='__other__'){document.getElementById('nav-cat-inp').style.display='block';document.getElementById('nav-cat-inp').value='';_navCat='';document.getElementById('nav-cat-inp').focus();}
   else{document.getElementById('nav-cat-inp').style.display='none';_navCat=v;}
   _navSetInputs();_navStoreCurrent();_navUpdate();
@@ -3918,17 +3917,12 @@ function onNavigationCatChange(v){
 function onNavigationCatCustom(){
   if(!_navTarget)return;
   const nextCat=document.getElementById('nav-cat-inp').value.trim();
-  if(_navRows.length&&_navCat&&nextCat!==_navCat){
-    alert('لديك سطور محفوظة مؤقتاً للصنف «'+_navCat+'». احفظها أولاً قبل تغيير اسم الصنف.');
-    document.getElementById('nav-cat-inp').value=_navCat;
-    return;
-  }
   _navCat=nextCat;_navSetInputs();_navStoreCurrent();_navUpdate();
 }
 function toggleNavigationOldPrice(){
   if(!_navTarget){alert('اختر جهة الإدخال أولاً');document.getElementById('nav-target').focus();return;}
   if(!_navCat){alert('اختر الصنف أولاً');document.getElementById('nav-cat-sel').focus();return;}
-  _navShowOP=!_navShowOP;document.getElementById('nav-op').style.display=_navShowOP?'':'none';document.getElementById('nav-op-label').textContent=_navShowOP?'🏷️ إخفاء السعر القديم':'🏷️ إضافة سعر قديم (اختياري) لهذه الدفعة';
+  _navShowOP=!_navShowOP;document.getElementById('nav-op').style.display=_navShowOP?'':'none';document.getElementById('nav-op-label').textContent=_navShowOP?'✖ إخفاء القديم':'🏷️ سعر قديم';
   document.getElementById('nav-add-row').classList.toggle('with-op',_navShowOP);document.getElementById('nav-cols').classList.toggle('with-op',_navShowOP);document.getElementById('nav-col-op').style.display=_navShowOP?'':'none';_navStoreCurrent();_navRender();
 }
 function addNavigationRow(){
@@ -3936,7 +3930,7 @@ function addNavigationRow(){
   if(!_navCat){alert('اختر الصنف أولاً');document.getElementById('nav-cat-sel').focus();return;}
   let p=parseFloat(document.getElementById('nav-price').value),c=Number(document.getElementById('nav-count').value),op=parseFloat(document.getElementById('nav-op').value);
   if(!(p>0)){document.getElementById('nav-price').focus();return;}if(!(c>0)){document.getElementById('nav-count').focus();return;}if(!Number.isInteger(c)){alert('العدد يجب أن يكون رقمًا صحيحًا دون كسور. لم يتم تغيير القيمة.');document.getElementById('nav-count').focus();return;}
-  _navRows.push({p,c,ts:Date.now(),...(_navShowOP&&op>0?{op}:{})});
+  _navRows.push({p,c,cat:_navCat,ts:Date.now(),...(_navShowOP&&op>0?{op}:{})});
   document.getElementById('nav-price').value='';document.getElementById('nav-count').value='';document.getElementById('nav-op').value='';
   _navStoreCurrent();_navRender();document.getElementById(_navShowOP?'nav-op':'nav-price').focus();
 }
@@ -3957,10 +3951,19 @@ function navNextField(){
 (function(){const b=document.getElementById('nav-next-btn');if(!b)return;b.addEventListener('pointerdown',e=>{e.preventDefault();navNextField();});b.addEventListener('click',e=>{if(e.detail===0)navNextField();});})();
 function delNavigationRow(i){_navRows.splice(i,1);_navStoreCurrent();_navRender();}
 function editNavigationRow(i,k,v){let n=Number(v);if(k!=='c')n=parseFloat(v);if(k==='c'&&(!Number.isInteger(n)||n<=0)){alert('العدد يجب أن يكون رقمًا صحيحًا موجبًا دون كسور.');_navRender();return;}if(k==='op'){if(n>0)_navRows[i].op=n;else delete _navRows[i].op;}else _navRows[i][k]=n||0;_navStoreCurrent();_navUpdate();}
+function _navEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function _navRender(){
   let el=document.getElementById('nav-rows');
   if(!_navRows.length)el.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;font-weight:600">اختر الصنف أولاً، ثم أدخل السعر والعدد واضغط Enter لإضافة السطر</div>';
-  else el.innerHTML=_navRows.map((r,i)=>`<div class="batch-row${_navShowOP?' with-op':''}">${_navShowOP?`<input class="batch-inp" type="number" value="${r.op||''}" onchange="editNavigationRow(${i},'op',this.value)">`:''}<input class="batch-inp" type="number" value="${r.p}" onchange="editNavigationRow(${i},'p',this.value)"><input class="batch-inp" type="number" value="${r.c}" onchange="editNavigationRow(${i},'c',this.value)"><button class="batch-del" onclick="delNavigationRow(${i})">🗑️</button></div>`).join('');
+  else{
+    let prev=null,html='';
+    _navRows.forEach((r,i)=>{
+      const cat=r.cat||_navCat||'';
+      if(cat!==prev){html+='<div class="nav-cat-head">'+_navEsc(cat)+'</div>';prev=cat;}
+      html+='<div class="batch-row'+(_navShowOP?' with-op':'')+'">'+(_navShowOP?'<input class="batch-inp" type="number" value="'+(r.op||'')+'" onchange="editNavigationRow('+i+',\'op\',this.value)">':'')+'<input class="batch-inp" type="number" value="'+r.p+'" onchange="editNavigationRow('+i+',\'p\',this.value)"><input class="batch-inp" type="number" value="'+r.c+'" onchange="editNavigationRow('+i+',\'c\',this.value)"><button class="batch-del" onclick="delNavigationRow('+i+')">🗑️</button></div>';
+    });
+    el.innerHTML=html;
+  }
   _navUpdate();
 }
 function _navUpdate(){let total=_navRows.reduce((a,r)=>a+(r.p||0)*(r.c||0),0);document.getElementById('nav-total').textContent=fmt(total)+' ريال';document.getElementById('nav-count-label').textContent=_navRows.length+' سطر';document.getElementById('nav-save').disabled=!_navHasPending();document.getElementById('nav-save').textContent=_navHasPending()?'حفظ جميع الوجهات ✓':'حفظ الكل ✓';}
@@ -3975,7 +3978,7 @@ function saveNavigationRows(closeAfter){
     if(d.pval||d.cval||d.opval){alert('يوجد سعر أو عدد لم تضفهما إلى القائمة في '+_navLabel(target)+'. اضغط Enter لإضافة السطر أولاً.');_navTarget=target;document.getElementById('nav-target').value=target;_navRestore(target);return false;}
     if(d.rows.some(r=>!(r.p>0)||!(r.c>0)||!Number.isInteger(Number(r.c)))){alert('راجع السعر والعدد في '+_navLabel(target)+'؛ يجب أن يكون العدد رقمًا صحيحًا دون كسور.');_navTarget=target;document.getElementById('nav-target').value=target;_navRestore(target);return false;}
   }
-  pending.forEach(([target,d])=>{const items=_batchTargetItems(target);if(!items)throw new Error('وجهة غير صالحة: '+target);d.rows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:d.cat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));});
+  pending.forEach(([target,d])=>{const items=_batchTargetItems(target);if(!items)throw new Error('وجهة غير صالحة: '+target);d.rows.forEach(r=>items.push({id:uid(),p:r.p,c:r.c,cat:r.cat||d.cat,ts:r.ts||Date.now(),...(r.op?{op:r.op}:{})}));});
   const finalTarget=_navTarget;_navDrafts={};_navPersist();saveS();_navSetMainTarget(finalTarget);updateAllTotals();
   _navRows=[];_navCat='';_navShowOP=false;_navRender();_navSetInputs();
   if(closeAfter!==false){document.getElementById('nav-entry-screen').classList.remove('open');}
@@ -4273,6 +4276,95 @@ function applyLock(lock){
 .wd-acts #wd-ok{background:#a8322a;color:#fff}
 .wd-acts #wd-ok:disabled{opacity:.4}
 </style>
+<style id="compact-entry-screens">
+/* الإدخال الدفعي والإدخال والتنقلات: الهيدر والأعمدة والإدخال والإجمالي ثابتة، والأصناف وحدها تتمرر */
+.batch-overlay{padding-top:0!important;height:100vh;height:100dvh;overflow:hidden}
+.batch-overlay .batch-hdr{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));gap:8px;flex-shrink:0}
+.batch-overlay .batch-back{width:34px;height:34px;min-width:34px;min-height:34px;font-size:15px;padding:0}
+.batch-overlay .batch-hdr-title{font-size:15px;line-height:1.25}
+.batch-overlay .batch-hdr-loc{font-size:10px;line-height:1.25;opacity:.85}
+.batch-overlay .batch-target-bar,.batch-overlay .batch-cat-bar{padding:6px 10px;gap:6px;flex-shrink:0}
+.batch-overlay .batch-cat-lbl{font-size:12px!important;margin:0!important;white-space:nowrap}
+.batch-overlay .batch-cat-sel,.batch-overlay .batch-cat-inp,.batch-overlay .batch-target-sel{min-height:36px;padding:6px 10px;border-radius:10px;font-size:15px!important;font-weight:800}
+.batch-overlay .batch-cat-sel{flex:1;min-width:0;width:auto}
+.batch-cat-bar:has(#nav-target){display:flex!important;align-items:center;gap:6px}
+#nav-target{width:auto!important;flex:1;min-width:0}
+.batch-overlay .batch-cols,.batch-overlay .batch-add-row{padding:4px 10px;gap:5px;grid-template-columns:1fr 1fr 34px;flex-shrink:0}
+.batch-overlay .batch-cols{padding-top:5px;padding-bottom:3px}
+.batch-overlay .batch-cols.with-op,.batch-overlay .batch-add-row.with-op{grid-template-columns:1fr 1fr 1fr 34px}
+.batch-overlay .batch-col-lbl{font-size:10px}
+.batch-overlay .batch-rows{padding:5px 10px;gap:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+.batch-overlay .batch-row{grid-template-columns:1fr 1fr 34px;gap:5px;padding:4px 5px;border-radius:10px}
+.batch-overlay .batch-row.with-op{grid-template-columns:1fr 1fr 1fr 34px}
+.batch-overlay .batch-inp{padding:5px 4px;font-size:15px!important;border-radius:7px}
+.batch-overlay .batch-add-inp{min-height:40px;padding:6px 8px;font-size:15px!important;border-radius:10px;font-weight:800}
+.batch-overlay .batch-add-btn{width:34px;min-width:34px;min-height:40px;height:40px;padding:0;border-radius:10px;font-size:18px}
+.batch-overlay .batch-del{width:34px;min-width:34px;min-height:30px;height:30px;padding:0;font-size:14px}
+.batch-overlay .m-pin-row{margin:0 10px 4px!important;padding:5px 10px!important;border-radius:10px}
+.batch-overlay .m-pin-lbl{font-size:11px!important;line-height:1.2}
+.batch-overlay .batch-chips{padding:0 10px 3px;gap:5px;flex-shrink:0}
+.batch-overlay .batch-chips-lbl{font-size:10px}
+.batch-overlay .batch-chip{padding:3px 10px;font-size:13px;line-height:1.3;min-height:30px;border-radius:14px}
+.batch-overlay .batch-footer{padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+.batch-overlay .batch-total-bar{margin-bottom:5px}
+.batch-overlay .batch-total-lbl{font-size:11px}
+.batch-overlay .batch-count{font-size:10px}
+.batch-overlay .batch-total-val{font-size:16px}
+.batch-overlay .batch-actions{padding-bottom:0!important;gap:6px}
+.batch-overlay .batch-save,.batch-overlay .nav-next-btn{min-height:40px;padding:7px 6px;font-size:13px;border-radius:11px}
+.nav-cat-head{align-self:flex-start;padding:2px 9px;border-radius:8px;background:#e4f3f0;color:#145c58;font-size:11px;font-weight:900;margin-top:2px}
+</style>
+<script>
+(function(){
+  // تتبع ارتفاع المساحة المرئية فوق لوحة المفاتيح، حتى لا تغطي الحقول أو الأزرار
+  var vv=window.visualViewport;
+  function fit(){
+    document.querySelectorAll('.batch-overlay').forEach(function(el){
+      if(el.classList.contains('open')&&vv){
+        el.style.top=Math.round(vv.offsetTop)+'px';
+        el.style.height=Math.round(vv.height)+'px';
+      }else{el.style.top='';el.style.height='';}
+    });
+  }
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);}
+  window.addEventListener('resize',fit);
+  document.querySelectorAll('.batch-overlay').forEach(function(el){
+    new MutationObserver(fit).observe(el,{attributes:true,attributeFilter:['class']});
+  });
+  // عند إضافة سطر جديد تنزل القائمة تلقائياً إلى آخر سطر
+  ['batch-rows','nav-rows'].forEach(function(id){
+    var box=document.getElementById(id);if(!box)return;
+    var last=box.querySelectorAll('.batch-row').length;
+    new MutationObserver(function(){
+      var now=box.querySelectorAll('.batch-row').length;
+      var lr=box.querySelectorAll('.batch-row');lr=lr[lr.length-1];
+      if(now>last&&lr){box.scrollTop+=lr.getBoundingClientRect().top-box.getBoundingClientRect().top-parseFloat(getComputedStyle(box).paddingTop||0);}
+      last=now;
+    }).observe(box,{childList:true});
+  });
+})();
+</script>
+<style id="compact-toggle-and-nav-row">
+.batch-overlay .batch-cat-bar .m-pin-row,.batch-overlay .nav-top-row .m-pin-row{width:auto!important;flex:0 0 auto!important;margin:0!important;padding:0 9px!important;height:36px!important;min-height:36px!important;border-radius:10px!important;background:#fff8e8!important;border:1.5px solid #f2d99b!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.batch-overlay .m-pin-row .m-pin-lbl{font-size:11px!important;white-space:nowrap;color:#263b65!important;font-weight:800}
+.batch-overlay .nav-top-row{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-bottom:1px solid #e5ebf3;flex-shrink:0}
+.batch-overlay .nav-top-item{display:flex;align-items:center;min-width:0}
+.batch-overlay .nav-top-item:first-child{flex:1.4}
+.batch-overlay .nav-top-item:nth-child(2){flex:1}
+.batch-overlay .nav-top-row label,.batch-overlay .nav-top-row .batch-cat-lbl{display:none!important}
+.batch-overlay .nav-top-item select{width:100%!important;min-height:36px;padding:6px 8px;border-radius:10px;font-size:14px!important;font-weight:800}
+.batch-overlay .nav-top-item .batch-cat-inp{width:100%;margin-top:4px;min-height:36px}
+.batch-overlay .nav-top-item{flex-wrap:wrap}
+</style><style id="hide-frequent-prices">
+#batch-chips{display:none!important}
+</style>
+<style id="phone-width-entry-screens">
+/* على الشاشات العريضة تظهر شاشتا الإدخال بعرض الهاتف في المنتصف، وعلى الهاتف لا يتغير شيء */
+@media (min-width: 600px){
+  .batch-overlay{left:50%!important;right:auto!important;width:min(100%,430px)!important;transform:translateX(-50%);box-shadow:0 0 0 100vmax #0e1a24,0 0 40px rgba(0,0,0,.45)}
+}
+</style>
+
 <div id="wd-modal">
   <div class="wd-box" role="dialog" aria-label="سحب كمية">
     <h3 id="wd-title">➖ سحب</h3>
